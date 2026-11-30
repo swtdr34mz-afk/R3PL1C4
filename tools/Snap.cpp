@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "Editor.h"
+#include "LinkServer.h"
 #include "Processor.h"
 #include "Synth.h"
 
@@ -33,6 +34,25 @@ static void film (const juce::File& out);
 
 int main (int argc, char** argv)
 {
+    if (argc > 2 && juce::String (argv[2]) == "serve")
+    {
+        // keep a scored attempt on the 0MN1 link for a while (for checking 0MN1's dock)
+        juce::ScopedJuceInitialiser_GUI i;
+        Processor p;
+        p.prepareToPlay (48000, 256);
+        p.selectChallenge (17);
+        auto a = p.target()->challenge.patch; a.cutoff *= 1.8f; a.attack *= 0.3f;
+        feed (p, {}, 0.3, 0);
+        feed (p, render (a, 48000.0, nullptr, 2), renderLength (a) + 1.3, 2000);
+        for (int k = 0; k < 300 && p.phase() != Phase::resting; ++k) std::this_thread::sleep_for (std::chrono::milliseconds (10));
+        feed (p, {}, 0.05, 0);
+        p.selfTestDeliver();
+        p.link().setState (p.linkJson());
+        std::printf ("serving on %d\n", p.link().port());
+        std::fflush (stdout);
+        std::this_thread::sleep_for (std::chrono::seconds (juce::String (argv[1]).getIntValue()));
+        return 0;
+    }
     if (argc > 2 && juce::String (argv[2]) == "film") { juce::ScopedJuceInitialiser_GUI i; film (juce::File (juce::String (argv[1]))); return 0; }
     juce::ScopedJuceInitialiser_GUI init;
     const juce::File out (argc > 1 ? juce::String (argv[1]) : juce::String ("snaps"));

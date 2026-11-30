@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <thread>
 
+#include "LinkServer.h"
 #include "Processor.h"
 #include "Synth.h"
 
@@ -142,6 +143,34 @@ int main()
     // ---- the link's JSON is valid
     const auto json = juce::JSON::parse (p.linkJson());
     CHECK (json.isObject() && json["app"].toString() == "R3PL1C4" && (int) json["target"]["note"] == n0 + 12);
+
+    // ---- the 0MN1 link answers on 127.0.0.1, with CORS for 0MN1's page only
+    {
+        p.link().setState (p.linkJson());
+        auto get = [&] (const juce::String& path, const juce::String& origin)
+        {
+            juce::StreamingSocket s;
+            if (! s.connect ("127.0.0.1", p.link().port(), 1000)) return juce::String();
+            const auto req = "GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\n" + (origin.isNotEmpty() ? "Origin: " + origin + "\r\n" : juce::String()) + "\r\n";
+            s.write (req.toRawUTF8(), (int) req.getNumBytesAsUTF8());
+            juce::MemoryOutputStream mo;
+            char b[4096];
+            for (int i = 0; i < 50; ++i)
+            {
+                if (s.waitUntilReady (true, 100) != 1) continue;
+                const int n = s.read (b, sizeof (b), false);
+                if (n <= 0) break;
+                mo.write (b, (size_t) n);
+            }
+            return mo.toString();
+        };
+        CHECK (p.link().port() >= LinkServer::firstPort);
+        const auto ok = get ("/r3pl1c4/state", "https://swtdr34mz-afk.github.io");
+        CHECK (ok.startsWith ("HTTP/1.1 200") && ok.contains ("Access-Control-Allow-Origin: https://swtdr34mz-afk.github.io") && ok.contains ("\"app\":\"R3PL1C4\""));
+        CHECK (get ("/r3pl1c4/state", "https://evil.example").startsWith ("HTTP/1.1 403"));
+        CHECK (get ("/nothing", {}).startsWith ("HTTP/1.1 404"));
+        CHECK (p.link().connected());
+    }
 
     std::printf (fails == 0 ? "Processor test passed.\n" : "Processor test FAILED.\n");
     return fails == 0 ? 0 : 1;
