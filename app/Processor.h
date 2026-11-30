@@ -136,6 +136,10 @@ namespace r3
         std::function<void()> onTargetChanged;       // message thread
         std::function<void()> onResult;              // message thread
 
+       #if R3PL1C4_SELFTEST
+        void selfTestDeliver() { handleUpdateNowIfNeeded(); }
+       #endif
+
         // UI scale kept with the project (0: not set)
         double projectUiScale = 0.0;
 

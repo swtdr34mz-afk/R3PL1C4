@@ -29,8 +29,11 @@ static void feed (Processor& p, const std::vector<float>& x, double seconds, int
     }
 }
 
+static void film (const juce::File& out);
+
 int main (int argc, char** argv)
 {
+    if (argc > 2 && juce::String (argv[2]) == "film") { juce::ScopedJuceInitialiser_GUI i; film (juce::File (juce::String (argv[1]))); return 0; }
     juce::ScopedJuceInitialiser_GUI init;
     const juce::File out (argc > 1 ? juce::String (argv[1]) : juce::String ("snaps"));
     out.createDirectory();
@@ -85,4 +88,50 @@ int main (int argc, char** argv)
     save ("fresh-auto.png");
     ed = nullptr;
     return 0;
+}
+
+// Pictures for the website film: a target, three tries getting closer, the details.
+static void film (const juce::File& out)
+{
+    out.createDirectory();
+    Processor p;
+    p.settings().setValue ("helpSeen", true);
+    for (const auto& c : challenges()) { p.settings().removeValue ("best." + juce::String (c.id)); p.settings().removeValue ("hint." + juce::String (c.id)); }
+    p.prepareToPlay (48000, 256);
+    p.selectChallenge (17);
+    auto t = p.target();
+    std::unique_ptr<Editor> ed (dynamic_cast<Editor*> (p.createEditor()));
+    ed->setSize (Editor::baseW, Editor::baseH);
+    int n = 0;
+    auto save = [&]
+    {
+        ed->selfTestRefresh();
+        auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        juce::FileOutputStream os (out.getChildFile ("film-" + juce::String (n++) + ".png"));
+        os.setPosition (0); os.truncate();
+        juce::PNGImageFormat().writeImageToStream (img, os);
+    };
+    feed (p, {}, 0.3, 0);
+    p.clearShown();
+    save();
+    auto attempt = [&] (const Patch& a)
+    {
+        const auto audio = render (a, 48000.0, nullptr, 3);
+        feed (p, {}, 0.6, 0);
+        feed (p, audio, renderLength (a) + 1.3, 2000);
+        for (int i = 0; i < 300 && p.phase() != Phase::resting; ++i) std::this_thread::sleep_for (std::chrono::milliseconds (10));
+        feed (p, {}, 0.05, 0);
+        p.selfTestDeliver();
+        std::printf ("try %.1f\n", p.shown().result.match);
+        save();
+    };
+    Patch a1 = t->challenge.patch; a1.wave = Wave::square; a1.cutoff = 9.0f; a1.envAmount = 0.0f; a1.attack = 0.002f; a1.release = 0.7f;
+    attempt (a1);
+    Patch a2 = t->challenge.patch; a2.cutoff = 5.5f; a2.envAmount = 0.8f; a2.attack = 0.012f; a2.release = 0.35f;
+    attempt (a2);
+    attempt (t->challenge.patch);
+    ed->selfTestZoom (6);
+    save();
+    ed->selfTestZoom (-1);
+    ed = nullptr;
 }
