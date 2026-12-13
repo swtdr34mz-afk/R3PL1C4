@@ -1053,7 +1053,7 @@ namespace r3
 
         void paint (juce::Graphics& g) override
         {
-            g.fillAll (col::background);
+            swtd::drawBackground (g, getLocalBounds().toFloat());
             auto head = juce::Rectangle<int> (0, 0, W, 64);
             g.setColour (col::chrome);
             g.fillRect (head);
@@ -1069,7 +1069,7 @@ namespace r3
             g.drawText ("v" JucePlugin_VersionString, r.withTrimmedLeft (104).withHeight (14), juce::Justification::topLeft);
             g.setColour (col::text);
             g.setFont (fonts.bold (27.0f).withExtraKerningFactor (0.06f));
-            g.drawText ("R3PL1C4", r.withTrimmedTop (14).withWidth (140), juce::Justification::centredLeft);
+            swtd::drawName (g, "R3PL1C4", r.withTrimmedTop (14).withWidth (140));
             g.setColour (col::textMuted);
             g.setFont (fonts.text (14.0f));
             g.drawText ("sound design training", r.withTrimmedTop (16).withTrimmedLeft (142).withWidth (200), juce::Justification::centredLeft);
@@ -1335,7 +1335,7 @@ namespace r3
         setLookAndFeel (nullptr);
     }
 
-    void Editor::paint (juce::Graphics& g) { g.fillAll (swtd::colours::background); }
+    void Editor::paint (juce::Graphics& g) { swtd::drawBackground (g, getLocalBounds().toFloat()); }
 
    #if R3PL1C4_SELFTEST
     int Editor::selfTestSectionCount() const { return (int) body->sections().size(); }
