@@ -1,0 +1,37 @@
+# Auto-merge: a pull request from this repository merges by itself as soon as its build is green - nobody needs to
+# watch it. Not merged: a draft, a PR with the label 'hold', a PR from a fork, a red build.
+# After the merge the branch is deleted and the build runs on main (a merge made here starts no push workflows by
+# itself): when main has a version that has no release yet, that build publishes it.
+name: automerge
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    concurrency: automerge-${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: merge when green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          R=$GITHUB_REPOSITORY
+          pr=$(gh api "repos/$R/commits/$SHA/pulls" --jq "[.[] | select(.state == \"open\" and .head.sha == \"$SHA\" and .head.repo.full_name == \"$R\")] | first | .number // empty")
+          [ -n "$pr" ] || { echo "no open PR of this repo with head $SHA"; exit 0; }
+          info=$(gh api "repos/$R/pulls/$pr" --jq '[.draft, ([.labels[].name] | index("hold") != null), .head.ref] | @tsv')
+          read -r draft hold branch <<< "$info"
+          [ "$draft" = false ] || { echo "#$pr is a draft"; exit 0; }
+          [ "$hold" = false ] || { echo "#$pr has the label hold"; exit 0; }
+          gh api -X PUT "repos/$R/pulls/$pr/merge" -f merge_method=merge -f sha="$SHA" --jq .message
+          gh api -X DELETE "repos/$R/git/refs/heads/$branch" --silent || true
+          gh workflow run build.yml -R "$R" --ref main

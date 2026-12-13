@@ -11,14 +11,14 @@ namespace r3::ui
 {
     namespace c
     {
-        inline const juce::Colour rose      { 0xffff6fae };   // the target, the product colour
-        inline const juce::Colour roseSoft  { 0xffffc4de };
-        inline const juce::Colour roseWell  { 0xff2b1421 };
-        inline const juce::Colour roseEdge  { 0xff7c3157 };
-        inline const juce::Colour roseDim   { 0xff9b4c73 };
+        inline const juce::Colour rose      { 0xff00d4ff };   // the target (the glass look's cyan)
+        inline const juce::Colour roseSoft  { 0xff9ff0ff };
+        inline const juce::Colour roseWell  { 0xff0a2a33 };
+        inline const juce::Colour roseEdge  { 0xff00a8cc };
+        inline const juce::Colour roseDim   { 0xff1f7f99 };
         inline const juce::Colour you       { 0xffdfe7ef };   // your attempt
         inline const juce::Colour youDim    { 0xff8d99a6 };
-        inline const juce::Colour grid      { 0xff22262b };
+        inline const juce::Colour grid      { 0xff17303a };
         inline const juce::Colour gold      { 0xffffc857 };   // stars
     }
 
@@ -124,17 +124,13 @@ namespace r3::ui
             const bool solid = b.getProperties().getWithDefault ("solid", false);
             const bool on = b.getToggleState() || solid;
             auto r = b.getLocalBounds().toFloat().reduced (0.5f);
-            auto fill = on ? c::roseWell : swtd::colours::key;
-            if (b.getProperties().getWithDefault ("big", false) && ! on) fill = fill.brighter (0.04f);
-            if (! b.isEnabled()) fill = fill.withMultipliedAlpha (0.5f);
-            if (down) fill = fill.darker (0.25f);
-            else if (over) fill = fill.brighter (0.1f);
-            g.setColour (fill);
-            g.fillRoundedRectangle (r, 5.0f);
-            g.setColour (on ? c::roseEdge : swtd::colours::borderHi);
-            g.drawRoundedRectangle (r, 5.0f, 1.0f);
-            g.setColour (juce::Colours::white.withAlpha (0.05f));
-            g.drawHorizontalLine ((int) r.getY() + 1, r.getX() + 5, r.getRight() - 5);
+            // a glass key: a cyan edge that glows, lit through when on
+            const float a = b.isEnabled() ? 1.0f : 0.45f;
+            juce::Path box;
+            box.addRoundedRectangle (r.reduced (0.5f), 5.0f);
+            g.setColour (c::rose.withAlpha (((on ? 0.22f : 0.05f) + (over ? 0.07f : 0.0f) + (down ? 0.1f : 0.0f)) * a));
+            g.fillPath (box);
+            swtd::glass::glowStroke (g, box, c::rose.withAlpha ((on ? 1.0f : (over ? 0.85f : 0.5f)) * a), on ? 1.5f : 1.1f);
             if (b.getProperties().getWithDefault ("led", false))
                 swtd::drawLed (g, { r.getX() + 13.0f, r.getCentreY() }, 7.0f, c::rose, b.getToggleState());
         }

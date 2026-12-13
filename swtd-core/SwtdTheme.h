@@ -1,4 +1,5 @@
 #pragma once
+#include "SwtdGlass.h"
 // SWTD AUDIO · shared look for all seven tools.
 // Dark anodised panels, condensed caps labels, monospaced value displays.
 // Each product sets its own accent colour; cyan stays reserved for the brand mark.
@@ -9,31 +10,32 @@ namespace swtd
 {
     namespace colours
     {
-        inline const juce::Colour background  { 0xff0a0b0c };
-        inline const juce::Colour chrome      { 0xff0f1112 }; // header, nav
-        inline const juce::Colour panel       { 0xff141618 };
-        inline const juce::Colour panelTop    { 0xff17191c };
-        inline const juce::Colour inset       { 0xff070808 }; // value displays
-        inline const juce::Colour well        { 0xff0f1112 };
-        inline const juce::Colour border      { 0xff23262a };
-        inline const juce::Colour borderHi    { 0xff2c3035 };
-        inline const juce::Colour key         { 0xff1b1e21 };
-        inline const juce::Colour text        { 0xffe8ebee };
-        inline const juce::Colour textMuted   { 0xff9aa1a9 };
-        inline const juce::Colour label       { 0xff7d848c };
+        // the glass look (C0PYC4T / HERZRASEN EDIT): dark glass, cyan light, violet for what is picked
+        inline const juce::Colour background  { 0xff0b0c0e };
+        inline const juce::Colour chrome      { 0xff0e1013 }; // header, nav
+        inline const juce::Colour panel       { 0xff121419 };
+        inline const juce::Colour panelTop    { 0xff16181e };
+        inline const juce::Colour inset       { 0xff0c0d11 }; // value displays
+        inline const juce::Colour well        { 0xff0e1014 };
+        inline const juce::Colour border      { 0xff17414b };
+        inline const juce::Colour borderHi    { 0xff1e5866 };
+        inline const juce::Colour key         { 0xff13161b };
+        inline const juce::Colour text        { 0xffe9eef0 };
+        inline const juce::Colour textMuted   { 0xff8a929c };
+        inline const juce::Colour label       { 0xff4fb6cc };
         inline const juce::Colour textOff     { 0xff5e656d };
-        inline const juce::Colour brand       { 0xff00d1e0 }; // SWTD cyan, brand mark only
-        inline const juce::Colour good        { 0xff3be08a };
-        inline const juce::Colour goodSoft    { 0xff8af2bc };
-        inline const juce::Colour goodWell    { 0xff163325 };
-        inline const juce::Colour goodEdge    { 0xff2b6b48 };
-        inline const juce::Colour warn        { 0xfff2b33d };
+        inline const juce::Colour brand       { 0xff00d4ff }; // SWTD cyan, brand mark only
+        inline const juce::Colour good        { 0xff00d4ff };
+        inline const juce::Colour goodSoft    { 0xff9ff0ff };
+        inline const juce::Colour goodWell    { 0xff0a2a33 };
+        inline const juce::Colour goodEdge    { 0xff00a8cc };
+        inline const juce::Colour warn        { 0xffffd84a };
         inline const juce::Colour warnWell    { 0xff1a160e };
-        inline const juce::Colour danger      { 0xffff4d4d };
+        inline const juce::Colour danger      { 0xffff5a4a };
         inline const juce::Colour dangerSoft  { 0xffff8080 };
         inline const juce::Colour dangerWell  { 0xff2b1012 };
         inline const juce::Colour blue        { 0xff7fb8ff };
-        inline const juce::Colour violet      { 0xffc79bff };
+        inline const juce::Colour violet      { 0xffc04dff };
         inline const juce::Colour pink        { 0xffff8fb1 };
     }
 
@@ -57,17 +59,43 @@ namespace swtd
         }
     }
 
-    // Draws a raised panel: subtle vertical shade, 1 px border, highlight on the top edge.
+    // A glass panel: a dark card with a softly glowing cyan edge.
     inline void drawPanel (juce::Graphics& g, juce::Rectangle<float> r, float radius = 6.0f)
     {
-        g.setGradientFill (juce::ColourGradient (colours::panelTop, r.getX(), r.getY(),
-                                                 colours::panel, r.getX(), r.getBottom(), false));
+        g.setColour (colours::panelTop.withAlpha (0.6f));
         g.fillRoundedRectangle (r, radius);
-        g.setColour (colours::border);
-        g.drawRoundedRectangle (r.reduced (0.5f), radius, 1.0f);
-        g.setColour (juce::Colours::white.withAlpha (0.045f));
-        g.drawHorizontalLine ((int) r.getY() + 1, r.getX() + radius, r.getRight() - radius);
+        juce::Path p;
+        p.addRoundedRectangle (r.reduced (0.5f), radius);
+        g.setColour (colours::brand.withAlpha (0.09f));
+        g.strokePath (p, juce::PathStrokeType (4.5f));
+        g.setColour (colours::brand.withAlpha (0.6f));
+        g.strokePath (p, juce::PathStrokeType (1.2f));
     }
+
+    // A tool's name in lit dots: letters cyan, digits violet (BR41NROD, SYNC0P ...), left aligned in the box.
+    inline void drawName (juce::Graphics& g, const juce::String& name, juce::Rectangle<float> r, float h = 0.0f)
+    {
+        if (h <= 0.0f) h = juce::jmin (22.0f, r.getHeight() * 0.8f);
+        const float cw = 6.0f * h / 8.2f;
+        float x = r.getX();
+        int i = 0;
+        while (i < name.length())
+        {
+            const bool digit = juce::CharacterFunctions::isDigit (name[i]);
+            int j = i;
+            while (j < name.length() && juce::CharacterFunctions::isDigit (name[j]) == digit) ++j;
+            const auto part = name.substring (i, j);
+            const float w = cw * (float) part.length();
+            swtd::glass::dotText (g, part, { x, r.getY(), w, r.getHeight() }, h, digit ? swtd::glass::VIOLET : swtd::glass::CYAN,
+                                  juce::Justification::centredLeft);
+            x += w;
+            i = j;
+        }
+    }
+    inline void drawName (juce::Graphics& g, const juce::String& name, juce::Rectangle<int> r, float h = 0.0f) { drawName (g, name, r.toFloat(), h); }
+
+    // The window's ground: the glass gradient.
+    inline void drawBackground (juce::Graphics& g, juce::Rectangle<float> r) { swtd::glass::background (g, r); }
 
     inline void drawLed (juce::Graphics& g, juce::Point<float> centre, float diameter, juce::Colour c, bool lit)
     {
@@ -97,13 +125,24 @@ namespace swtd
         return out;
     }
 
+    // Section labels in lit dots (cyan); text the dots can't spell (Cyrillic) in the label font.
     inline void drawLabel (juce::Graphics& g, const juce::String& text, juce::Rectangle<int> r,
                            juce::Justification j = juce::Justification::centredLeft,
                            juce::Colour c = colours::label)
     {
-        g.setColour (c);
+        const auto t = upper (text);
+        bool ascii = true;
+        for (auto p = t.getCharPointer(); ! p.isEmpty(); ++p)
+            if (*p > 126) { ascii = false; break; }
+        const auto col = c == colours::label ? swtd::glass::CYAN : c;
+        if (ascii)
+        {
+            swtd::glass::dotText (g, t, r.toFloat(), juce::jmin (10.0f, (float) r.getHeight()), col, j);
+            return;
+        }
+        g.setColour (col);
         g.setFont (fonts::label());
-        g.drawText (upper (text), r, j, true);
+        g.drawText (t, r, j, true);
     }
 
     class LookAndFeel : public juce::LookAndFeel_V4
@@ -119,7 +158,7 @@ namespace swtd
             setColour (juce::TextButton::buttonColourId, key);
             setColour (juce::TextButton::buttonOnColourId, goodWell);
             setColour (juce::TextButton::textColourOffId, text);
-            setColour (juce::TextButton::textColourOnId, goodSoft);
+            setColour (juce::TextButton::textColourOnId, juce::Colour (0xffe6b3ff));
             setColour (juce::ToggleButton::textColourId, text);
             setColour (juce::ToggleButton::tickColourId, accent);
             setColour (juce::ListBox::backgroundColourId, panel);
@@ -130,12 +169,13 @@ namespace swtd
             setColour (juce::TableHeaderComponent::highlightColourId, key);
             setColour (juce::ScrollBar::thumbColourId, borderHi);
             setColour (juce::ComboBox::backgroundColourId, well);
-            setColour (juce::ComboBox::outlineColourId, borderHi);
+            setColour (juce::ComboBox::outlineColourId, brand.withAlpha (0.5f));
             setColour (juce::ComboBox::textColourId, text);
             setColour (juce::ComboBox::arrowColourId, textMuted);
             setColour (juce::PopupMenu::backgroundColourId, panelTop);
             setColour (juce::PopupMenu::textColourId, text);
             setColour (juce::PopupMenu::highlightedBackgroundColourId, goodWell);
+            setColour (juce::ScrollBar::trackColourId, juce::Colours::transparentBlack);
             setColour (juce::PopupMenu::highlightedTextColourId, goodSoft);
             setColour (juce::TooltipWindow::backgroundColourId, panelTop);
             setColour (juce::TooltipWindow::textColourId, text);
@@ -150,20 +190,18 @@ namespace swtd
         void drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour& base,
                                    bool over, bool down) override
         {
-            auto r = b.getLocalBounds().toFloat().reduced (0.5f);
-            auto fill = b.getToggleState() ? b.findColour (juce::TextButton::buttonOnColourId) : base;
-            if (down) fill = fill.darker (0.25f);
-            else if (over) fill = fill.brighter (0.08f);
-
-            g.setColour (fill);
-            g.fillRoundedRectangle (r, 4.0f);
-
+            // a glass key: a cyan edge that glows, lit through when on; a button's own "edge" colour wins
+            auto r = b.getLocalBounds().toFloat().reduced (1.0f);
             auto edge = b.getProperties().getWithDefault ("edge", juce::var()).toString();
-            g.setColour (edge.isNotEmpty() ? juce::Colour::fromString (edge)
-                                           : (b.getToggleState() ? colours::goodEdge : colours::borderHi));
-            g.drawRoundedRectangle (r, 4.0f, 1.0f);
-            g.setColour (juce::Colours::white.withAlpha (0.05f));
-            g.drawHorizontalLine ((int) r.getY() + 1, r.getX() + 4, r.getRight() - 4);
+            const bool on = b.getToggleState();
+            const auto c = edge.isNotEmpty() ? juce::Colour::fromString (edge).brighter (0.9f) : (on ? colours::violet : colours::brand);
+            const float a = b.isEnabled() ? 1.0f : 0.4f;
+            juce::ignoreUnused (base);
+            juce::Path box;
+            box.addRoundedRectangle (r, 5.0f);
+            g.setColour (c.withAlpha (((on ? 0.22f : 0.05f) + (over ? 0.07f : 0.0f) + (down ? 0.1f : 0.0f)) * a));
+            g.fillPath (box);
+            swtd::glass::glowStroke (g, box, c.withAlpha ((on ? 1.0f : (over ? 0.85f : 0.5f)) * a), on ? 1.5f : 1.1f);
         }
 
         juce::Font getTextButtonFont (juce::TextButton& b, int buttonHeight) override

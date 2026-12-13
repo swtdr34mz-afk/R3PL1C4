@@ -1,5 +1,9 @@
 # R3PL1C4 changes
 
+## 1.1.0
+
+- New look: dark glass panels with glowing edges and lit dot-matrix headings, the same style as the other SWTD AUDIO tools.
+
 ## 1.0.0
 
 - R3PL1C4 plays you a target sound, you rebuild it on your own synth, and it tells you how close you are and what to change next ("Filter too open", "Attack too short").
