@@ -260,6 +260,7 @@ jobs:
         shell: bash
         run: |
           NEW=$(awk -v v="## $VERSION" '$0==v{on=1; next} /^## /{on=0} on' CHANGES.md | sed '/^[[:space:]]*$/d')
+          case "$NEW" in *no-announce*) echo "notes say no-announce: no post"; exit 0;; esac
           MSG=$(printf '**R3PL1C4 %s is out** – sound design training with your own synth (Windows, macOS, Linux).\n\n%s\n\n**Download:** https://github.com/%s/releases/tag/v%s' \
                 "$VERSION" "$NEW" "$GITHUB_REPOSITORY" "$VERSION")
           MSG=$(printf '%s' "$MSG" | head -c 1990)
