@@ -1,4 +1,5 @@
 #include "Editor.h"
+#include "SwtdKofi.h"   /* (a copy of swtd-common's) */
 #include "LinkServer.h"
 
 #if JucePlugin_Build_Standalone
@@ -980,6 +981,7 @@ namespace r3
             helpBtn.onClick = [this] { showHelp (true); };
             helpBtn.setTooltip ("How it works");
             addAndMakeVisible (helpBtn);
+            addAndMakeVisible (kofi);
             if (proc.isStandalone())
             {
                 audioBtn.getProperties().set ("caps", true);
@@ -1115,8 +1117,9 @@ namespace r3
             monitor.setBounds (x, 22, 112, 32);
             x += 124;
             linkArea = { x, 22, 70, 32 };
-            helpBtn.setBounds (W - 20 - 36, 18, 36, 36);
-            if (proc.isStandalone()) audioBtn.setBounds (W - 20 - 36 - 10 - 120, 18, 120, 36);
+            kofi.setBounds (W - 20 - 36 + 3, 21, 30, 30);
+            helpBtn.setBounds (W - 20 - 36 - 10 - 36, 18, 36, 36);
+            if (proc.isStandalone()) audioBtn.setBounds (W - 20 - 36 - 10 - 36 - 10 - 120, 18, 120, 36);
         }
 
         // ---- section zoom: the section itself, scaled up (all vector, so it stays sharp)
@@ -1271,6 +1274,7 @@ namespace r3
         juce::Slider targetLevel;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> targetLevelAttach;
         juce::TextButton helpBtn { "?" }, audioBtn { "Audio / MIDI" };
+        swtd::KofiButton kofi;   /* right of the ?, at the edge */
         juce::Rectangle<int> linkArea;
         bool linkOn = false;
         int lastSeq = -1;
