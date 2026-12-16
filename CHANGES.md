@@ -1,5 +1,9 @@
 # R3PL1C4 changes
 
+## 1.1.1
+
+- A small Ko-fi button beside the ?; the ? and AUDIO / MIDI moved one button to the left. <!-- no-announce -->
+
 ## 1.1.0
 
 - New look: dark glass panels with glowing edges and lit dot-matrix headings, the same style as the other SWTD AUDIO tools.
