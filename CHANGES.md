@@ -1,5 +1,9 @@
 # R3PL1C4 changes
 
+## 1.2
+
+- Version numbers have two parts from now on (1.2, 1.3 ...). <!-- no-announce -->
+
 ## 1.1.1
 
 - A small Ko-fi button beside the ?; the ? and AUDIO / MIDI moved one button to the left. <!-- no-announce -->
