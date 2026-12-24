@@ -1,5 +1,8 @@
 # R3PL1C4 changes
 
+## Unreleased
+- Windows: the open window needs less CPU while knobs move, by automation or MIDI. It looks the same as before. <!-- no-announce -->
+
 ## 1.2
 
 - Version numbers have two parts from now on (1.2, 1.3 ...). <!-- no-announce -->
