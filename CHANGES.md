@@ -1,5 +1,10 @@
 # R3PL1C4 changes
 
+## 1.3
+
+- Windows: the open window needs less CPU while something moves. It looks the same as before. <!-- no-announce -->
+- Windows: dragging the window's corner only stretches the picture, and it is drawn sharp again the moment you stop. <!-- no-announce -->
+
 ## 1.2
 
 - Version numbers have two parts from now on (1.2, 1.3 ...). <!-- no-announce -->
