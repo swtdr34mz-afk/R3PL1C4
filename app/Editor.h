@@ -40,7 +40,7 @@ namespace r3
         ui::Look look;
         std::unique_ptr<Content> body;
 
-    swtd::SoftWindow softWindow{*this};          /* Windows: drawn in software (SwtdPicture.h) */
+        swtd::SoftWindow softWindow{*this};          /* Windows: drawn in software (SwtdPicture.h) */
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Editor)
     };
 }
