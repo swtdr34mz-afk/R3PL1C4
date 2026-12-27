@@ -8,7 +8,7 @@ Spoken "replica". Free, offline, no account, no tracking.
 ![R3PL1C4](docs/screenshot.png)
 
 **Download:** [Releases](https://github.com/swtdr34mz-afk/R3PL1C4/releases) ·
-**Bugs & ideas:** [Discord](https://discord.gg/38wPnGZb7) · **Support:** [Ko-fi](https://ko-fi.com/swtdr34mz) ·
+**Bugs & ideas:** [Discord](https://discord.gg/QEp8KqBcdG) · **Support:** [Ko-fi](https://ko-fi.com/swtdr34mz) ·
 **All tools:** [SWTD AUDIO](https://swtdr34mz-afk.github.io/SWTD.audio/)
 
 ## How it works
