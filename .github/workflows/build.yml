@@ -252,7 +252,7 @@ jobs:
             echo "- **Linux:** unpack; VST3 to \`~/.vst3\`, LV2 to \`~/.lv2\`, run the app \`R3PL1C4\`."
             echo "- Or with P0RT4L: https://swtdr34mz-afk.github.io/#p0rt4l"
             echo
-            echo "Bugs and ideas: [Discord](https://discord.gg/38wPnGZb7) · Support: [Ko-fi](https://ko-fi.com/swtdr34mz)"
+            echo "Bugs and ideas: [Discord](https://discord.gg/QEp8KqBcdG) · Support: [Ko-fi](https://ko-fi.com/swtdr34mz)"
           } > notes.md
           cat notes.md
 
